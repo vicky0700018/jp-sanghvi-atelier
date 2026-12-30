@@ -27,8 +27,8 @@ function Page() {
   return (
     <>
       <PageHero eyebrow="Get in Touch" title="Contact Us" intro="Retail or wholesale, we would be glad to help you find the right fabric." image="/images/hero-showroom.jpg" crumb="Contact Us" />
-      <section className="container-x grid gap-10 py-14 pb-24 lg:grid-cols-[1fr_1.2fr] md:py-20">
-        <div>
+      <section className="container-x grid grid-cols-1 gap-10 py-14 pb-24 lg:grid-cols-[minmax(0,1fr)_1.2fr] md:py-20">
+        <div className="min-w-0">
           <h2 className="text-4xl font-medium text-primary">Visit Our Showroom</h2>
           <ul className="mt-6 space-y-5 text-sm">
             <li className="flex gap-3"><MapPin className="mt-0.5 size-5 shrink-0 text-gold-deep" /><span>{settings.address}</span></li>
@@ -41,7 +41,7 @@ function Page() {
           </div>
           <iframe title="Map to JP Sanghvi" loading="lazy" className="mt-8 h-64 w-full rounded-lg border" src={`https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`} />
         </div>
-        <div className="rounded-lg border bg-card p-5 sm:p-8">
+        <div className="min-w-0 rounded-lg border bg-card p-5 sm:p-8">
           <p className="eyebrow">Send an Enquiry</p>
           <h2 className="mb-6 mt-2 text-3xl font-medium text-primary">How can we help?</h2>
           <EnquiryForm target={null} defaultSubject="General Enquiry" idPrefix="contact" />

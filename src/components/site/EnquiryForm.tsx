@@ -80,7 +80,7 @@ export function EnquiryForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label="Customer Name" htmlFor={`${idPrefix}-name`} error={errors.name} required>
         <Input id={`${idPrefix}-name`} value={form.name} onChange={update("name")} autoComplete="name" />
       </Field>

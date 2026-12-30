@@ -83,8 +83,8 @@ function Page() {
       <p className="mt-4 flex items-start gap-2 rounded-md border border-gold/50 bg-card p-3 text-sm">
         <Info className="mt-0.5 size-4 shrink-0 text-gold-deep" /> This is a demo checkout. No actual payment is processed and no goods are dispatched.
       </p>
-      <form onSubmit={submit} noValidate className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="grid gap-4 rounded-lg border bg-card p-5 sm:grid-cols-2 sm:p-8">
+      <form onSubmit={submit} noValidate className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid min-w-0 grid-cols-1 gap-4 rounded-lg border bg-card p-5 sm:grid-cols-2 sm:p-8">
           <h2 className="text-2xl text-primary sm:col-span-2">Customer Details</h2>
           <Field label="Full Name" htmlFor="co-name" error={errors.name} required><Input id="co-name" value={form.name} onChange={update("name")} autoComplete="name" /></Field>
           <Field label="Mobile Number" htmlFor="co-mobile" error={errors.mobile} required><Input id="co-mobile" value={form.mobile} onChange={update("mobile")} inputMode="tel" autoComplete="tel" /></Field>
@@ -94,7 +94,7 @@ function Page() {
           <Field label="State" htmlFor="co-state" error={errors.state} required><Input id="co-state" value={form.state} onChange={update("state")} /></Field>
           <Field label="Pincode" htmlFor="co-pin" error={errors.pincode} required><Input id="co-pin" value={form.pincode} onChange={update("pincode")} inputMode="numeric" /></Field>
         </div>
-        <aside className="h-fit rounded-lg border bg-card p-6">
+        <aside className="h-fit min-w-0 rounded-lg border bg-card p-6">
           <h2 className="text-2xl text-primary">Order Summary</h2>
           <ul className="mt-4 divide-y text-sm">
             {lines.map(({ p, qty }) => (

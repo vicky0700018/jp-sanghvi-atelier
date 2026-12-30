@@ -1,119 +1,222 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
-import { useEffect } from "react";
+import {
+  Award,
+  Building2,
+  ExternalLink,
+  FolderTree,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageSquareText,
+  Package,
+  Settings,
+  ShoppingCart,
+  Users,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
+import { AdminBrands } from "@/components/admin/AdminBrands";
+import { AdminCategories } from "@/components/admin/AdminCategories";
+import { AdminCustomers } from "@/components/admin/AdminCustomers";
+import { AdminEnquiries } from "@/components/admin/AdminEnquiries";
+import { AdminHomepage } from "@/components/admin/AdminHomepage";
+import { AdminOverview } from "@/components/admin/AdminOverview";
+import { AdminProducts } from "@/components/admin/AdminProducts";
+import { AdminOrders } from "@/components/admin/AdminOrders";
+import { AdminBusinessInfo, AdminWebsiteSettings } from "@/components/admin/AdminSettings";
 import { Button } from "@/components/ui/button";
-import { ENQUIRY_STATUSES, ORDER_STATUSES, type EnquiryStatus, type OrderStatus } from "@/lib/data";
-import { formatINR } from "@/lib/rules";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/dashboard")({
-  head: () => ({ meta: [{ title: "Admin Dashboard — JP Sanghvi" }, { name: "description", content: "Demo admin dashboard for the JP Sanghvi website." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [
+      { title: "Admin Dashboard — JP Sanghvi" },
+      { name: "description", content: "Demo admin dashboard for the JP Sanghvi website." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: Page,
 });
 
-const selectCls = "h-9 rounded-md border border-input bg-card px-2 text-sm";
+type TabId =
+  | "overview"
+  | "products"
+  | "categories"
+  | "brands"
+  | "orders"
+  | "customers"
+  | "enquiries"
+  | "homepage"
+  | "business"
+  | "settings";
+
+const TABS: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "products", label: "Products", icon: Package },
+  { id: "categories", label: "Categories", icon: FolderTree },
+  { id: "brands", label: "Brands", icon: Award },
+  { id: "orders", label: "Orders", icon: ShoppingCart },
+  { id: "customers", label: "Customers", icon: Users },
+  { id: "enquiries", label: "Wholesale Enquiries", icon: MessageSquareText },
+  { id: "homepage", label: "Homepage Content", icon: Home },
+  { id: "business", label: "Business Info", icon: Building2 },
+  { id: "settings", label: "Website Settings", icon: Settings },
+];
+
+function SidebarNav({
+  active,
+  onSelect,
+  counts,
+}: {
+  active: TabId;
+  onSelect: (id: TabId) => void;
+  counts: Partial<Record<TabId, number>>;
+}) {
+  const { settings } = useStore();
+  return (
+    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+      <div className="border-b border-sidebar-border px-5 py-5">
+        <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-gold">Showroom Panel</p>
+        <p className="mt-1 truncate font-display text-2xl font-semibold text-ivory">{settings.siteName}</p>
+      </div>
+      <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin sections">
+        {TABS.map((t) => {
+          const isActive = active === t.id;
+          const badge = counts[t.id];
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => onSelect(t.id)}
+              className={cn(
+                "flex w-full items-center justify-between gap-2 rounded-md px-3.5 py-2.5 text-left text-sm transition-colors",
+                isActive
+                  ? "bg-sidebar-primary font-medium text-sidebar-primary-foreground"
+                  : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              )}
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <t.icon className="size-4 shrink-0" />
+                <span className="truncate">{t.label}</span>
+              </span>
+              {badge !== undefined && badge > 0 ? (
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                    isActive ? "bg-primary-deep text-gold" : "bg-sidebar-accent text-ivory",
+                  )}
+                >
+                  {badge}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </nav>
+      <div className="border-t border-sidebar-border p-4 text-xs text-sidebar-foreground/60">
+        Demo admin · Changes persist in browser storage.
+      </div>
+    </div>
+  );
+}
 
 function Page() {
-  const { ready, adminAuth, logout, products, categories, orders, enquiries, set } = useStore();
+  const { ready, adminAuth, logout, orders, enquiries, products } = useStore();
   const navigate = useNavigate();
+  const [tab, setTab] = useState<TabId>("overview");
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   useEffect(() => {
     if (ready && !adminAuth) void navigate({ to: "/admin/login", replace: true });
   }, [ready, adminAuth, navigate]);
-  if (!ready || !adminAuth) return <div className="grid min-h-dvh place-items-center text-muted-foreground">Loading…</div>;
 
-  const live = orders.filter((o) => o.status !== "Cancelled");
-  const stats: [string, string][] = [
-    ["Total Products", String(products.length)],
-    ["Total Categories", String(categories.length)],
-    ["Total Orders", String(orders.length)],
-    ["Pending Orders", String(orders.filter((o) => o.status === "Pending").length)],
-    ["Total Customers", String(new Set(orders.map((o) => o.customer.mobile)).size)],
-    ["Wholesale Enquiries", String(enquiries.length)],
-    ["Available Stock", String(products.reduce((s, p) => s + p.stock, 0))],
-    ["Demo Revenue", formatINR(live.reduce((s, o) => s + o.total, 0))],
-  ];
-  const max = Math.max(1, ...live.map((o) => o.total));
+  if (!ready || !adminAuth) {
+    return <div className="grid min-h-dvh place-items-center text-muted-foreground">Loading…</div>;
+  }
+
+  const selectTab = (next: string) => {
+    setTab(next as TabId);
+    setMobileOpen(false);
+  };
+
+  const pendingOrders = orders.filter((o) => o.status === "Pending").length;
+  const pendingEnquiries = enquiries.filter((e) => e.status === "Pending").length;
+  const counts: Partial<Record<TabId, number>> = {
+    products: products.length,
+    orders: pendingOrders,
+    enquiries: pendingEnquiries,
+  };
+
+  const currentTab = TABS.find((t) => t.id === tab) ?? TABS[0]!;
 
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="bg-primary-deep text-ivory">
-        <div className="container-x flex h-16 items-center justify-between gap-3">
-          <span className="font-display text-2xl">JP Sanghvi Admin</span>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline-light" size="sm"><Link to="/">View Website</Link></Button>
-            <Button variant="gold" size="sm" onClick={logout}><LogOut /> Logout</Button>
-          </div>
-        </div>
-      </header>
-      <main className="container-x space-y-10 py-8">
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {stats.map(([label, value]) => (
-            <div key={label} className="rounded-lg border bg-card p-5">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
-              <p className="mt-2 font-display text-3xl text-primary">{value}</p>
+    <div className="flex min-h-dvh bg-background">
+      {/* Desktop Sidebar */}
+      <aside className="hidden w-64 shrink-0 border-r border-sidebar-border lg:sticky lg:top-0 lg:block lg:h-dvh">
+        <SidebarNav active={tab} onSelect={selectTab} counts={counts} />
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-md">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                <SheetTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Open admin menu"
+                    className="grid size-10 place-items-center rounded-md border text-primary hover:bg-muted lg:hidden"
+                  >
+                    <Menu className="size-5" />
+                  </button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-[82%] max-w-xs border-r-0 bg-sidebar p-0 text-ivory">
+                  <SheetHeader className="sr-only">
+                    <SheetTitle>Admin Navigation</SheetTitle>
+                  </SheetHeader>
+                  <SidebarNav active={tab} onSelect={selectTab} counts={counts} />
+                </SheetContent>
+              </Sheet>
+              <div className="min-w-0">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-gold-deep">Admin Dashboard</p>
+                <h1 className="truncate font-display text-2xl font-medium text-primary sm:text-3xl">
+                  {currentTab.label}
+                </h1>
+              </div>
             </div>
-          ))}
-        </section>
 
-        <section className="rounded-lg border bg-card p-5">
-          <h2 className="text-2xl text-primary">Sales Summary</h2>
-          <div className="mt-5 flex h-44 items-end gap-2">
-            {[...live].reverse().map((o) => (
-              <div key={o.id} className="flex-1 rounded-t-sm bg-secondary transition-colors hover:bg-gold" style={{ height: `${Math.max(4, (o.total / max) * 100)}%` }} title={`${o.number}: ${formatINR(o.total)}`} />
-            ))}
+            <div className="flex shrink-0 items-center gap-2">
+              <Button asChild variant="outline" size="sm">
+                <Link to="/">
+                  <ExternalLink /> <span className="hidden sm:inline">View Website</span>
+                </Link>
+              </Button>
+              <Button variant="gold" size="sm" onClick={logout}>
+                <LogOut /> <span className="hidden sm:inline">Logout</span>
+              </Button>
+            </div>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">Demo order value, oldest to newest.</p>
-        </section>
+        </header>
 
-        <section className="rounded-lg border bg-card p-5">
-          <h2 className="text-2xl text-primary">Wholesale Enquiries</h2>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="text-xs uppercase tracking-wider text-muted-foreground"><tr><th className="py-2">Customer</th><th>Mobile</th><th>Email</th><th>Product</th><th>Quantity</th><th>Message</th><th>Status</th></tr></thead>
-              <tbody className="divide-y">
-                {enquiries.map((e) => (
-                  <tr key={e.id} className="align-top">
-                    <td className="py-3 pr-3 font-medium">{e.name}</td><td className="pr-3">{e.mobile}</td><td className="pr-3">{e.email || "—"}</td>
-                    <td className="pr-3">{e.productName}</td><td className="pr-3">{e.quantity}</td><td className="max-w-xs pr-3 text-muted-foreground">{e.message}</td>
-                    <td>
-                      <select aria-label={`Status for ${e.name}`} className={selectCls} value={e.status}
-                        onChange={(ev) => set("enquiries", (l) => l.map((x) => (x.id === e.id ? { ...x, status: ev.target.value as EnquiryStatus } : x)))}>
-                        {ENQUIRY_STATUSES.map((s) => (<option key={s}>{s}</option>))}
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <main className="flex-1 p-4 pb-16 sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-6xl">
+            {tab === "overview" ? <AdminOverview onNavigate={selectTab} /> : null}
+            {tab === "products" ? <AdminProducts /> : null}
+            {tab === "categories" ? <AdminCategories /> : null}
+            {tab === "brands" ? <AdminBrands /> : null}
+            {tab === "orders" ? <AdminOrders /> : null}
+            {tab === "customers" ? <AdminCustomers /> : null}
+            {tab === "enquiries" ? <AdminEnquiries /> : null}
+            {tab === "homepage" ? <AdminHomepage /> : null}
+            {tab === "business" ? <AdminBusinessInfo /> : null}
+            {tab === "settings" ? <AdminWebsiteSettings /> : null}
           </div>
-        </section>
-
-        <section className="rounded-lg border bg-card p-5">
-          <h2 className="text-2xl text-primary">Orders</h2>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="text-xs uppercase tracking-wider text-muted-foreground"><tr><th className="py-2">Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
-              <tbody className="divide-y">
-                {orders.map((o) => (
-                  <tr key={o.id} className="align-top">
-                    <td className="py-3 pr-3 font-medium">{o.number}<span className="block text-xs font-normal text-muted-foreground">{o.date.slice(0, 10)}</span></td>
-                    <td className="pr-3">{o.customer.name}<span className="block text-xs text-muted-foreground">{o.customer.mobile} · {o.customer.city}</span></td>
-                    <td className="pr-3 text-muted-foreground">{o.items.map((i) => `${i.name} × ${i.qty}`).join(", ")}</td>
-                    <td className="pr-3 font-medium">{formatINR(o.total)}</td>
-                    <td>
-                      <select aria-label={`Status for ${o.number}`} className={selectCls} value={o.status}
-                        onChange={(ev) => set("orders", (l) => l.map((x) => (x.id === o.id ? { ...x, status: ev.target.value as OrderStatus } : x)))}>
-                        {ORDER_STATUSES.map((s) => (<option key={s}>{s}</option>))}
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

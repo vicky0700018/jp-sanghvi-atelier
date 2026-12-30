@@ -7,7 +7,7 @@ import { QtyInput } from "@/components/site/QtyInput";
 import { SmartImage } from "@/components/site/SmartImage";
 import { Button } from "@/components/ui/button";
 import { SECTION_LABEL, SECTION_PATH, seedProducts, type Product } from "@/lib/data";
-import { discountPercent, displayPhone, formatINR, telHref } from "@/lib/rules";
+import { clampQty, discountPercent, displayPhone, formatINR, telHref } from "@/lib/rules";
 import { stepFor, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +53,7 @@ function Details({ product }: { product: Product }) {
   const { addToCart, toggleWishlist, wishlist, openEnquiry, settings, categoryName, products } = useStore();
   const step = stepFor(product);
   const [image, setImage] = useState(0);
-  const [qty, setQty] = useState(1);
+  const [qty, setQty] = useState(() => (product.stock > 0 ? clampQty(1, product.stock, step) : 1));
   const [colour, setColour] = useState(product.colours[0] ?? "");
   const [size, setSize] = useState(product.sizes[0] ?? "");
   const off = discountPercent(product.price, product.mrp);
@@ -165,12 +165,14 @@ function Details({ product }: { product: Product }) {
             </div>
           ) : null}
 
-          <div className="mt-6 border-t pt-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{product.section === "home" ? "Product Details" : "Fabric Details"}</p>
-            <ul className="mt-2 space-y-1 text-sm">
-              {product.details.split("·").map((d) => (<li key={d}>• {d.trim()}</li>))}
-            </ul>
-          </div>
+          {product.details.trim() ? (
+            <div className="mt-6 border-t pt-5">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{product.section === "home" ? "Product Details" : "Fabric Details"}</p>
+              <ul className="mt-2 space-y-1 text-sm">
+                {product.details.split("·").filter((d) => d.trim()).map((d) => (<li key={d}>• {d.trim()}</li>))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </div>
 

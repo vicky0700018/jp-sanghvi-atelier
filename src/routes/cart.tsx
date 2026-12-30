@@ -39,8 +39,8 @@ function Page() {
           <Button asChild className="mt-6"><Link to="/fabrics">Continue Shopping</Link></Button>
         </div>
       ) : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <ul className="divide-y rounded-lg border bg-card">
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <ul className="min-w-0 divide-y rounded-lg border bg-card">
             {lines.map(({ p, qty }) => (
               <li key={p.id} className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 p-4 sm:grid-cols-[110px_minmax(0,1fr)_auto] sm:items-center">
                 <Link to="/product/$id" params={{ id: p.id }} className="aspect-[4/5] overflow-hidden rounded-md bg-muted">
@@ -61,7 +61,7 @@ function Page() {
               </li>
             ))}
           </ul>
-          <aside className="h-fit rounded-lg border bg-card p-6">
+          <aside className="h-fit min-w-0 rounded-lg border bg-card p-6">
             <h2 className="text-2xl text-primary">Order Summary</h2>
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between"><dt>Subtotal ({lines.length} items)</dt><dd>{formatINR(subtotal)}</dd></div>

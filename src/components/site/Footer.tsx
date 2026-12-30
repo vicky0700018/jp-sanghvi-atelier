@@ -103,11 +103,13 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-ivory/10">
-        <div className="container-x flex flex-col items-center justify-between gap-2 py-5 pr-16 text-center text-xs text-ivory/55 sm:flex-row sm:text-left">
-          <p>
-            © 2026 {settings.siteName}. All rights reserved. Demo website — no real orders or payments are processed.
-          </p>
-          <p className="text-ivory/75">{settings.footerCredit}</p>
+        <div className="container-x py-5">
+          <div className="flex flex-col items-center justify-between gap-2 pr-14 text-center text-xs text-ivory/55 sm:flex-row sm:pr-20 sm:text-left xl:pr-0">
+            <p>
+              © 2026 {settings.siteName}. All rights reserved. Demo website — no real orders or payments are processed.
+            </p>
+            <p className="text-ivory/75">{settings.footerCredit}</p>
+          </div>
         </div>
       </div>
     </footer>
