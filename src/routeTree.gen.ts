@@ -10,33 +10,89 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as FabricsRouteImport } from './routes/fabrics'
+import { Route as HomeAccessoriesRouteImport } from './routes/home-accessories'
+import { Route as MensCollectionRouteImport } from './routes/mens-collection'
+import { Route as WomensCollectionRouteImport } from './routes/womens-collection'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FabricsRoute = FabricsRouteImport.update({
+  id: '/fabrics',
+  path: '/fabrics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeAccessoriesRoute = HomeAccessoriesRouteImport.update({
+  id: '/home-accessories',
+  path: '/home-accessories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MensCollectionRoute = MensCollectionRouteImport.update({
+  id: '/mens-collection',
+  path: '/mens-collection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WomensCollectionRoute = WomensCollectionRouteImport.update({
+  id: '/womens-collection',
+  path: '/womens-collection',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/fabrics': typeof FabricsRoute
+  '/home-accessories': typeof HomeAccessoriesRoute
+  '/mens-collection': typeof MensCollectionRoute
+  '/womens-collection': typeof WomensCollectionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/fabrics': typeof FabricsRoute
+  '/home-accessories': typeof HomeAccessoriesRoute
+  '/mens-collection': typeof MensCollectionRoute
+  '/womens-collection': typeof WomensCollectionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/fabrics': typeof FabricsRoute
+  '/home-accessories': typeof HomeAccessoriesRoute
+  '/mens-collection': typeof MensCollectionRoute
+  '/womens-collection': typeof WomensCollectionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/fabrics'
+    | '/home-accessories'
+    | '/mens-collection'
+    | '/womens-collection'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/fabrics'
+    | '/home-accessories'
+    | '/mens-collection'
+    | '/womens-collection'
+  id:
+    | '__root__'
+    | '/'
+    | '/fabrics'
+    | '/home-accessories'
+    | '/mens-collection'
+    | '/womens-collection'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  FabricsRoute: typeof FabricsRoute
+  HomeAccessoriesRoute: typeof HomeAccessoriesRoute
+  MensCollectionRoute: typeof MensCollectionRoute
+  WomensCollectionRoute: typeof WomensCollectionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +104,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fabrics': {
+      id: '/fabrics'
+      path: '/fabrics'
+      fullPath: '/fabrics'
+      preLoaderRoute: typeof FabricsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home-accessories': {
+      id: '/home-accessories'
+      path: '/home-accessories'
+      fullPath: '/home-accessories'
+      preLoaderRoute: typeof HomeAccessoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mens-collection': {
+      id: '/mens-collection'
+      path: '/mens-collection'
+      fullPath: '/mens-collection'
+      preLoaderRoute: typeof MensCollectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/womens-collection': {
+      id: '/womens-collection'
+      path: '/womens-collection'
+      fullPath: '/womens-collection'
+      preLoaderRoute: typeof WomensCollectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  FabricsRoute: FabricsRoute,
+  HomeAccessoriesRoute: HomeAccessoriesRoute,
+  MensCollectionRoute: MensCollectionRoute,
+  WomensCollectionRoute: WomensCollectionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
