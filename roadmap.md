@@ -1,7 +1,8 @@
 # Roadmap
 
-- [ ] Store imagery (public/images)
-- [ ] Design system, data and saved-state store
-- [ ] Public pages: home, four collections, product, cart, wishlist, checkout, about, contact
-- [ ] Admin login and dashboard (all modules)
-- [ ] Browser checks on desktop and mobile
+- [x] Store imagery (public/images)
+- [x] Design system, data and saved-state store
+- [x] Public pages: home, four collections, product, cart, wishlist, checkout, about, contact
+- [x] Admin login; dashboard with overview, enquiries and orders
+- [ ] Admin dashboard modules still to build: products, categories, brands, customers, homepage content, business info, website settings (waits on credits)
+- [ ] Browser checks on desktop, tablet and mobile (waits on credits)
