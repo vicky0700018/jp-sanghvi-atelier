@@ -160,7 +160,7 @@ export function AdminCategories() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[11px] uppercase tracking-wider text-gold-deep">{SECTION_LABEL[c.section]}</p>
-                      <h3 className="truncate font-display text-xl font-medium text-primary">{c.name}</h3>
+                      <h3 className="font-display text-xl font-medium leading-snug text-primary">{c.name}</h3>
                     </div>
                     <Switch
                       aria-label={`Enable ${c.name}`}

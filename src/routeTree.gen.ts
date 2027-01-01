@@ -18,7 +18,6 @@ import { Route as FabricsRouteImport } from './routes/fabrics'
 import { Route as HomeAccessoriesRouteImport } from './routes/home-accessories'
 import { Route as MensCollectionRouteImport } from './routes/mens-collection'
 import { Route as WishlistRouteImport } from './routes/wishlist'
-import { Route as WomensCollectionRouteImport } from './routes/womens-collection'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
@@ -68,11 +67,6 @@ const WishlistRoute = WishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WomensCollectionRoute = WomensCollectionRouteImport.update({
-  id: '/womens-collection',
-  path: '/womens-collection',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
   id: '/admin/dashboard',
   path: '/admin/dashboard',
@@ -99,7 +93,6 @@ export interface FileRoutesByFullPath {
   '/home-accessories': typeof HomeAccessoriesRoute
   '/mens-collection': typeof MensCollectionRoute
   '/wishlist': typeof WishlistRoute
-  '/womens-collection': typeof WomensCollectionRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/product/$id': typeof ProductIdRoute
@@ -114,7 +107,6 @@ export interface FileRoutesByTo {
   '/home-accessories': typeof HomeAccessoriesRoute
   '/mens-collection': typeof MensCollectionRoute
   '/wishlist': typeof WishlistRoute
-  '/womens-collection': typeof WomensCollectionRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/product/$id': typeof ProductIdRoute
@@ -130,7 +122,6 @@ export interface FileRoutesById {
   '/home-accessories': typeof HomeAccessoriesRoute
   '/mens-collection': typeof MensCollectionRoute
   '/wishlist': typeof WishlistRoute
-  '/womens-collection': typeof WomensCollectionRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/product/$id': typeof ProductIdRoute
@@ -147,7 +138,6 @@ export interface FileRouteTypes {
     | '/home-accessories'
     | '/mens-collection'
     | '/wishlist'
-    | '/womens-collection'
     | '/admin/dashboard'
     | '/admin/login'
     | '/product/$id'
@@ -162,7 +152,6 @@ export interface FileRouteTypes {
     | '/home-accessories'
     | '/mens-collection'
     | '/wishlist'
-    | '/womens-collection'
     | '/admin/dashboard'
     | '/admin/login'
     | '/product/$id'
@@ -177,7 +166,6 @@ export interface FileRouteTypes {
     | '/home-accessories'
     | '/mens-collection'
     | '/wishlist'
-    | '/womens-collection'
     | '/admin/dashboard'
     | '/admin/login'
     | '/product/$id'
@@ -193,7 +181,6 @@ export interface RootRouteChildren {
   HomeAccessoriesRoute: typeof HomeAccessoriesRoute
   MensCollectionRoute: typeof MensCollectionRoute
   WishlistRoute: typeof WishlistRoute
-  WomensCollectionRoute: typeof WomensCollectionRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminLoginRoute: typeof AdminLoginRoute
   ProductIdRoute: typeof ProductIdRoute
@@ -264,13 +251,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WishlistRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/womens-collection': {
-      id: '/womens-collection'
-      path: '/womens-collection'
-      fullPath: '/womens-collection'
-      preLoaderRoute: typeof WomensCollectionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin/dashboard': {
       id: '/admin/dashboard'
       path: '/admin/dashboard'
@@ -305,7 +285,6 @@ const rootRouteChildren: RootRouteChildren = {
   HomeAccessoriesRoute: HomeAccessoriesRoute,
   MensCollectionRoute: MensCollectionRoute,
   WishlistRoute: WishlistRoute,
-  WomensCollectionRoute: WomensCollectionRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   AdminLoginRoute: AdminLoginRoute,
   ProductIdRoute: ProductIdRoute,

@@ -21,11 +21,11 @@ export function AdminOverview({ onNavigate }: { onNavigate: (tab: string) => voi
     { label: "Pending Orders", value: String(pendingOrders), hint: "Awaiting confirmation", tab: "orders" },
     { label: "Total Customers", value: String(totalCustomers), hint: "Unique mobile records", tab: "customers" },
     { label: "Wholesale Enquiries", value: String(enquiries.length), hint: `${enquiries.filter((e) => e.status === "Pending").length} pending`, tab: "enquiries" },
-    { label: "Available Stock", value: totalStock.toLocaleString("en-IN"), hint: "Metres & pieces combined", tab: "products" },
-    { label: "Demo Revenue", value: formatINR(totalRevenue), hint: "Excludes cancelled orders", tab: "orders" },
+    { label: "Available Stock", value: totalStock.toLocaleString("en-IN"), hint: "Metres & pieces", tab: "products" },
+    { label: "Demo Revenue", value: formatINR(totalRevenue), hint: "Active orders total", tab: "orders" },
   ];
 
-  const recentOrders = [...liveOrders].slice(0, 8).reverse();
+  const recentOrders = [...liveOrders].sort((a, b) => a.date.localeCompare(b.date)).slice(-8);
   const maxOrderVal = Math.max(1, ...recentOrders.map((o) => o.total));
 
   const sectionBreakdown = SECTIONS.map((sec) => {

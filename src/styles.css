@@ -75,6 +75,18 @@
   from { transform: scale(1.08); }
   to { transform: scale(1); }
 }
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
 
 /* Palette: Deep Navy #172B4D, Royal Blue #244A73, Antique Gold #C6A15B, Warm Ivory #FAF8F3, Charcoal #252525 */
 :root {

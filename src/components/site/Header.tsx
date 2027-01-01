@@ -1,120 +1,219 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, MapPin, Menu, Phone, ShoppingBag } from "lucide-react";
-import { useState } from "react";
+import { Heart, MapPin, Menu, Phone, Search, ShoppingBag, User } from "lucide-react";
+import { useMemo, useState } from "react";
 
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { displayPhone, telHref } from "@/lib/rules";
+import { displayPhone, formatINR, telHref } from "@/lib/rules";
 import { useStore } from "@/lib/store";
 
 import { InstagramIcon } from "./icons";
 import { Logo } from "./Logo";
+import { SmartImage } from "./SmartImage";
 
 export const NAV = [
   { to: "/", label: "Home" },
   { to: "/fabrics", label: "Fabrics" },
   { to: "/mens-collection", label: "Men's Collection" },
-  { to: "/womens-collection", label: "Women's Collection" },
   { to: "/home-accessories", label: "Home Linen & Accessories" },
+  { to: "/about", label: "About Us" },
   { to: "/contact", label: "Contact Us" },
 ] as const;
 
 function CountBadge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[10px] font-semibold text-primary-deep">
+    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[10px] font-semibold text-primary-deep shadow-xs">
       {n}
     </span>
   );
 }
 
+const iconCircle =
+  "relative grid size-9 sm:size-10 place-items-center rounded-full border border-border/80 bg-background/80 text-primary transition-all hover:border-gold hover:bg-muted";
+
 export function Header() {
-  const { settings, cartCount, wishlist } = useStore();
+  const { settings, cartCount, wishlist, products, categoryName, adminAuth } = useStore();
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q
+      ? products.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.brand.toLowerCase().includes(q) ||
+            categoryName(p.category).toLowerCase().includes(q),
+        )
+      : products.filter((p) => p.featured || p.bestseller);
+    return list.slice(0, 8);
+  }, [products, query, categoryName]);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-md">
-      <div className="bg-primary-deep text-ivory/80">
-        <div className="container-x flex h-9 items-center justify-between gap-4 text-xs">
-          <a href={telHref(settings.phone)} className="inline-flex items-center gap-1.5 transition-colors hover:text-gold">
-            <Phone className="size-3.5" /> {displayPhone(settings.phone)}
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-card/95 backdrop-blur-md">
+      {/* Top Announcement Bar */}
+      <div className="bg-primary-deep text-ivory">
+        <div className="container-x flex h-8 items-center justify-between gap-3 text-[11px] sm:text-xs">
+          <a href={telHref(settings.phone)} className="inline-flex items-center gap-1.5 text-ivory/85 transition-colors hover:text-gold">
+            <Phone className="size-3" /> {displayPhone(settings.phone)}
           </a>
-          <span className="hidden items-center gap-1.5 md:inline-flex">
-            <MapPin className="size-3.5 text-gold" /> Wholesale &amp; Retail · Ichalkaranji, Maharashtra · Pan-India Supply
+          <span className="hidden items-center gap-1.5 font-medium tracking-wide text-ivory/95 md:inline-flex">
+            <MapPin className="size-3 text-gold" /> Wholesale &amp; Retail · Pan-India Supply · Ichalkaranji
           </span>
-          {settings.instagram ? (
-            <a href={settings.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-gold">
-              <InstagramIcon className="size-3.5" /> <span className="hidden sm:inline">Follow us</span>
-            </a>
-          ) : null}
+          <div className="flex items-center gap-3 text-ivory/85">
+            <span className="hidden tracking-wider sm:inline">INDIA · INR ₹</span>
+            {settings.instagram ? (
+              <a href={settings.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition-colors hover:text-gold">
+                <InstagramIcon className="size-3.5" /> <span className="hidden sm:inline">Instagram</span>
+              </a>
+            ) : null}
+          </div>
         </div>
       </div>
 
-      <div className="container-x grid h-[68px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 lg:h-20">
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <button type="button" aria-label="Open menu" className="grid size-11 place-items-center rounded-md text-primary transition-colors hover:bg-muted lg:hidden">
-              <Menu className="size-6" />
-            </button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-[86%] max-w-sm bg-background p-0">
-            <SheetHeader className="border-b p-5 text-left">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              <Logo />
-            </SheetHeader>
-            <nav className="flex flex-col p-3" aria-label="Mobile">
-              {[...NAV, { to: "/about", label: "About Us" } as const, { to: "/wishlist", label: "Wishlist" } as const, { to: "/cart", label: "Shopping Cart" } as const].map((n) => (
+      {/* Single-Row Main Header */}
+      <div className="container-x flex h-16 items-center justify-between gap-3 lg:h-[72px]">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button type="button" aria-label="Open menu" className={`${iconCircle} lg:hidden`}>
+                <Menu className="size-4 sm:size-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[86%] max-w-sm bg-card p-0">
+              <SheetHeader className="border-b p-5 text-left">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <Logo />
+              </SheetHeader>
+              <nav className="flex flex-col p-3" aria-label="Mobile">
+                {[...NAV, { to: "/wishlist", label: "Wishlist" } as const, { to: "/cart", label: "Shopping Cart" } as const].map((n) => (
+                  <Link
+                    key={n.to}
+                    to={n.to}
+                    onClick={() => setOpen(false)}
+                    activeOptions={{ exact: n.to === "/" }}
+                    className="rounded-lg border-l-2 border-transparent px-4 py-3 text-base text-foreground transition-colors hover:bg-muted"
+                    activeProps={{ className: "border-l-gold! bg-muted font-medium text-primary" }}
+                  >
+                    {n.label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="space-y-2 border-t p-5">
                 <Link
-                  key={n.to}
-                  to={n.to}
+                  to={adminAuth ? "/admin/dashboard" : "/admin/login"}
                   onClick={() => setOpen(false)}
+                  className="flex h-11 items-center justify-center gap-2 rounded-full border text-sm font-medium text-primary hover:bg-muted"
+                >
+                  <User className="size-4" /> {adminAuth ? "Admin Dashboard" : "Admin Login"}
+                </Link>
+                <a
+                  href={telHref(settings.phone)}
+                  className="flex h-11 items-center justify-center gap-2 rounded-full bg-primary text-sm font-medium text-primary-foreground"
+                >
+                  <Phone className="size-4" /> Call {displayPhone(settings.phone)}
+                </a>
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          <Link to="/" aria-label={`${settings.siteName} home`} className="min-w-0">
+            <Logo compact />
+          </Link>
+        </div>
+
+        {/* Center Desktop Nav */}
+        <nav className="hidden lg:block" aria-label="Main">
+          <ul className="flex items-center gap-6 xl:gap-8">
+            {NAV.map((n) => (
+              <li key={n.to}>
+                <Link
+                  to={n.to}
                   activeOptions={{ exact: n.to === "/" }}
-                  className="rounded-md border-l-2 border-transparent px-4 py-3.5 text-base text-foreground transition-colors hover:bg-muted"
-                  activeProps={{ className: "border-l-gold! bg-muted font-medium text-primary" }}
+                  className="relative whitespace-nowrap py-2 text-[13px] font-medium tracking-wide text-foreground/80 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:origin-left after:scale-x-0 after:rounded-full after:bg-gold after:transition-transform after:duration-200 hover:text-primary hover:after:scale-x-100"
+                  activeProps={{ className: "text-primary! font-semibold after:scale-x-100!" }}
                 >
                   {n.label}
                 </Link>
-              ))}
-            </nav>
-            <div className="border-t p-5">
-              <a href={telHref(settings.phone)} className="flex h-12 items-center justify-center gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground">
-                <Phone className="size-4" /> Call {displayPhone(settings.phone)}
-              </a>
-            </div>
-          </SheetContent>
-        </Sheet>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        <Link to="/" aria-label={`${settings.siteName} home`} className="min-w-0 justify-self-start lg:col-span-2">
-          <Logo />
-        </Link>
-
-        <div className="flex items-center gap-1 justify-self-end">
-          <Link to="/wishlist" aria-label="Wishlist" className="relative grid size-11 place-items-center rounded-md text-primary transition-colors hover:bg-muted" activeProps={{ className: "text-gold-deep" }}>
-            <Heart className="size-[22px]" />
+        {/* Right Circular Icon Cluster */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <button
+            type="button"
+            aria-label="Search products"
+            onClick={() => setSearchOpen(true)}
+            className={iconCircle}
+          >
+            <Search className="size-4 sm:size-[18px]" />
+          </button>
+          <Link to="/wishlist" aria-label="Wishlist" className={iconCircle} activeProps={{ className: "border-gold! text-gold-deep!" }}>
+            <Heart className="size-4 sm:size-[18px]" />
             <CountBadge n={wishlist.length} />
           </Link>
-          <Link to="/cart" aria-label="Shopping cart" className="relative grid size-11 place-items-center rounded-md text-primary transition-colors hover:bg-muted" activeProps={{ className: "text-gold-deep" }}>
-            <ShoppingBag className="size-[22px]" />
+          <Link
+            to={adminAuth ? "/admin/dashboard" : "/admin/login"}
+            aria-label={adminAuth ? "Admin dashboard" : "Admin login"}
+            className={`hidden sm:grid ${iconCircle}`}
+          >
+            <User className="size-[18px]" />
+          </Link>
+          <Link to="/cart" aria-label="Shopping cart" className={iconCircle} activeProps={{ className: "border-gold! text-gold-deep!" }}>
+            <ShoppingBag className="size-4 sm:size-[18px]" />
             <CountBadge n={cartCount} />
           </Link>
         </div>
       </div>
 
-      <nav className="hidden border-t lg:block" aria-label="Main">
-        <ul className="container-x flex h-12 items-center justify-center gap-9">
-          {NAV.map((n) => (
-            <li key={n.to}>
-              <Link
-                to={n.to}
-                activeOptions={{ exact: n.to === "/" }}
-                className="relative py-3.5 text-[13px] uppercase tracking-[0.16em] text-foreground/80 transition-colors after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:text-primary hover:after:scale-x-100"
-                activeProps={{ className: "text-primary! font-medium after:scale-x-100!" }}
-              >
-                {n.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {/* Live Search Modal */}
+      <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+        <DialogContent className="max-h-[85dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-2xl bg-card p-5 sm:p-6">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl font-medium text-primary">Search Collections</DialogTitle>
+            <DialogDescription>Find men's wear, Giza cotton, pure linen, suiting, shirting, home linen or perfumes.</DialogDescription>
+          </DialogHeader>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search fabrics, Raymond, Linen Club, kurta..."
+              className="h-11 rounded-full pl-10"
+            />
+          </div>
+          <div className="divide-y">
+            {matches.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">No matching products found.</p>
+            ) : (
+              matches.map((p) => (
+                <Link
+                  key={p.id}
+                  to="/product/$id"
+                  params={{ id: p.id }}
+                  onClick={() => setSearchOpen(false)}
+                  className="flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-muted/50"
+                >
+                  <SmartImage src={p.images[0]} alt="" className="size-12 shrink-0 rounded-lg border bg-muted" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground">{p.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {p.brand} · {categoryName(p.category)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold text-primary">{formatINR(p.price)}</span>
+                </Link>
+              ))
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }

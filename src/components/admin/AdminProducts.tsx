@@ -277,7 +277,7 @@ export function AdminProducts() {
                         <p className="font-medium">{p.brand}</p>
                         <p className="text-xs text-muted-foreground">{categoryName(p.category)}</p>
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <p className="font-medium text-primary">{formatINR(p.price)} / {p.unit === "metre" ? "m" : "pc"}</p>
                         {off > 0 ? <p className="text-xs text-muted-foreground line-through">{formatINR(p.mrp)} ({off}% off)</p> : null}
                       </td>

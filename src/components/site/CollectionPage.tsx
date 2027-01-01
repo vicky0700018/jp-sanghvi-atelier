@@ -50,7 +50,7 @@ function FilterSelect({ label, value, onChange, options, allLabel }: { label: st
 
 function Grid({ items }: { items: Product[] }) {
   return (
-    <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
       {items.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}

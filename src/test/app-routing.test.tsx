@@ -8,7 +8,6 @@ const REQUIRED_PATHS = [
   "/",
   "/fabrics",
   "/mens-collection",
-  "/womens-collection",
   "/home-accessories",
   "/contact",
   "/about",
@@ -27,5 +26,11 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const matches = router.matchRoutes(path);
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
+
+  it("does not expose /womens-collection after removing Women's Collection", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/womens-collection");
+    expect(matches.at(-1)?.routeId).toBe(rootRouteId);
   });
 });

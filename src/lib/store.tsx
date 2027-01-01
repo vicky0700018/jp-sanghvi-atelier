@@ -50,7 +50,7 @@ const seed: StoreState = {
   adminAuth: false,
 };
 
-const PREFIX = "jps:v1:";
+const PREFIX = "jps:v2:";
 const KEYS = Object.keys(seed) as (keyof StoreState)[];
 
 export type EnquiryTarget = { productId: string; productName: string } | null;

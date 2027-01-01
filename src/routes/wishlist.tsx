@@ -32,7 +32,7 @@ function Page() {
           <Button asChild className="mt-6"><Link to="/fabrics">Explore Fabrics</Link></Button>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {items.map((p) => (<ProductCard key={p.id} product={p} />))}
         </div>
       )}
