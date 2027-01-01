@@ -40,6 +40,8 @@ export type CartItem = { productId: string; qty: number };
 export type OrderStatus = "Pending" | "Confirmed" | "Processing" | "Shipped" | "Delivered" | "Cancelled";
 export const ORDER_STATUSES: OrderStatus[] = ["Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"];
 
+export type BuyerType = "Retail" | "Wholesale";
+
 export type OrderItem = { productId: string; name: string; image: string; price: number; qty: number; unit: Unit };
 export type Customer = {
   name: string;
@@ -49,6 +51,12 @@ export type Customer = {
   city: string;
   state: string;
   pincode: string;
+};
+export type CustomerAccount = Customer & {
+  id: string;
+  password: string;
+  buyerType: BuyerType;
+  createdAt: string;
 };
 export type Order = {
   id: string;
@@ -385,3 +393,13 @@ export const seedEnquiries: Enquiry[] = [
 
 export const ADMIN_EMAIL = "admin@jpsanghvi.com";
 export const ADMIN_PASSWORD = "JP@12345";
+
+export const DEMO_CUSTOMER_LOGIN = "9822012345";
+export const DEMO_CUSTOMER_PASSWORD = "JPS@123";
+
+export const seedCustomerAccounts: CustomerAccount[] = [
+  { ...rahul, id: "c1", password: DEMO_CUSTOMER_PASSWORD, buyerType: "Wholesale", createdAt: "2026-08-01T10:00:00.000Z" },
+  { ...saurabh, id: "c2", password: DEMO_CUSTOMER_PASSWORD, buyerType: "Retail", createdAt: "2026-09-10T10:00:00.000Z" },
+  { ...amit, id: "c3", password: DEMO_CUSTOMER_PASSWORD, buyerType: "Wholesale", createdAt: "2026-07-05T10:00:00.000Z" },
+  { ...rohan, id: "c4", password: DEMO_CUSTOMER_PASSWORD, buyerType: "Retail", createdAt: "2026-11-01T10:00:00.000Z" },
+];

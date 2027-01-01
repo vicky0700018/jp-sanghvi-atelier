@@ -11,11 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FabricsRouteImport } from './routes/fabrics'
 import { Route as HomeAccessoriesRouteImport } from './routes/home-accessories'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MensCollectionRouteImport } from './routes/mens-collection'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
@@ -30,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -55,6 +62,11 @@ const FabricsRoute = FabricsRouteImport.update({
 const HomeAccessoriesRoute = HomeAccessoriesRouteImport.update({
   id: '/home-accessories',
   path: '/home-accessories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MensCollectionRoute = MensCollectionRouteImport.update({
@@ -86,11 +98,13 @@ const ProductIdRoute = ProductIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/fabrics': typeof FabricsRoute
   '/home-accessories': typeof HomeAccessoriesRoute
+  '/login': typeof LoginRoute
   '/mens-collection': typeof MensCollectionRoute
   '/wishlist': typeof WishlistRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -100,11 +114,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/fabrics': typeof FabricsRoute
   '/home-accessories': typeof HomeAccessoriesRoute
+  '/login': typeof LoginRoute
   '/mens-collection': typeof MensCollectionRoute
   '/wishlist': typeof WishlistRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -115,11 +131,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/fabrics': typeof FabricsRoute
   '/home-accessories': typeof HomeAccessoriesRoute
+  '/login': typeof LoginRoute
   '/mens-collection': typeof MensCollectionRoute
   '/wishlist': typeof WishlistRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -131,11 +149,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/account'
     | '/cart'
     | '/checkout'
     | '/contact'
     | '/fabrics'
     | '/home-accessories'
+    | '/login'
     | '/mens-collection'
     | '/wishlist'
     | '/admin/dashboard'
@@ -145,11 +165,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/account'
     | '/cart'
     | '/checkout'
     | '/contact'
     | '/fabrics'
     | '/home-accessories'
+    | '/login'
     | '/mens-collection'
     | '/wishlist'
     | '/admin/dashboard'
@@ -159,11 +181,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/account'
     | '/cart'
     | '/checkout'
     | '/contact'
     | '/fabrics'
     | '/home-accessories'
+    | '/login'
     | '/mens-collection'
     | '/wishlist'
     | '/admin/dashboard'
@@ -174,11 +198,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AccountRoute: typeof AccountRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
   FabricsRoute: typeof FabricsRoute
   HomeAccessoriesRoute: typeof HomeAccessoriesRoute
+  LoginRoute: typeof LoginRoute
   MensCollectionRoute: typeof MensCollectionRoute
   WishlistRoute: typeof WishlistRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
@@ -200,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -235,6 +268,13 @@ declare module '@tanstack/react-router' {
       path: '/home-accessories'
       fullPath: '/home-accessories'
       preLoaderRoute: typeof HomeAccessoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mens-collection': {
@@ -278,11 +318,13 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AccountRoute: AccountRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
   FabricsRoute: FabricsRoute,
   HomeAccessoriesRoute: HomeAccessoriesRoute,
+  LoginRoute: LoginRoute,
   MensCollectionRoute: MensCollectionRoute,
   WishlistRoute: WishlistRoute,
   AdminDashboardRoute: AdminDashboardRoute,

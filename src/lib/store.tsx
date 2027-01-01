@@ -7,6 +7,7 @@ import {
   FALLBACK_IMAGE,
   seedBrands,
   seedCategories,
+  seedCustomerAccounts,
   seedEnquiries,
   seedHome,
   seedOrders,
@@ -16,13 +17,14 @@ import {
   type CartItem,
   type Category,
   type Customer,
+  type CustomerAccount,
   type Enquiry,
   type HomeContent,
   type Order,
   type Product,
   type Settings,
 } from "./data";
-import { clampQty, makeOrderNumber } from "./rules";
+import { clampQty, makeOrderNumber, normaliseMobile } from "./rules";
 
 export type StoreState = {
   products: Product[];
@@ -35,6 +37,8 @@ export type StoreState = {
   settings: Settings;
   home: HomeContent;
   adminAuth: boolean;
+  customerAccounts: CustomerAccount[];
+  customerSessionId: string | null;
 };
 
 const seed: StoreState = {
@@ -48,12 +52,16 @@ const seed: StoreState = {
   settings: seedSettings,
   home: seedHome,
   adminAuth: false,
+  customerAccounts: seedCustomerAccounts,
+  customerSessionId: null,
 };
 
 const PREFIX = "jps:v2:";
 const KEYS = Object.keys(seed) as (keyof StoreState)[];
 
 export type EnquiryTarget = { productId: string; productName: string } | null;
+
+type AuthResult = { ok: boolean; error?: string };
 
 type Store = StoreState & {
   /** False until saved data has been read from the browser. */
@@ -70,6 +78,11 @@ type Store = StoreState & {
   placeOrder: (customer: Customer) => Order | null;
   login: (email: string, password: string) => boolean;
   logout: () => void;
+  currentCustomer: CustomerAccount | null;
+  customerLogin: (identifier: string, password: string) => AuthResult;
+  customerRegister: (input: Omit<CustomerAccount, "id" | "createdAt">) => AuthResult;
+  customerLogout: () => void;
+  updateCustomerProfile: (patch: Partial<Omit<CustomerAccount, "id" | "createdAt" | "password">>) => void;
   enquiryTarget: EnquiryTarget;
   enquiryOpen: boolean;
   openEnquiry: (target?: EnquiryTarget) => void;
@@ -123,6 +136,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Store>(() => {
     const getProduct = (id: string) => state.products.find((p) => p.id === id);
+    const currentCustomer =
+      state.customerSessionId
+        ? state.customerAccounts.find((c) => c.id === state.customerSessionId) ?? null
+        : null;
+
     return {
       ...state,
       ready,
@@ -195,6 +213,62 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return ok;
       },
       logout: () => set("adminAuth", () => false),
+      currentCustomer,
+      customerLogin: (identifier, password) => {
+        const raw = identifier.trim();
+        const mob = normaliseMobile(raw);
+        const lower = raw.toLowerCase();
+        const found = state.customerAccounts.find((c) => {
+          const matchesMobile = mob !== null && (normaliseMobile(c.mobile) ?? c.mobile) === mob;
+          const matchesEmail = c.email.trim().length > 0 && c.email.trim().toLowerCase() === lower;
+          return (matchesMobile || matchesEmail) && c.password === password;
+        });
+        if (!found) {
+          return { ok: false, error: "Invalid mobile/email or password." };
+        }
+        set("customerSessionId", () => found.id);
+        toast.success(`Welcome back, ${found.name.split(/\s+/)[0]}`);
+        return { ok: true };
+      },
+      customerRegister: (input) => {
+        const mob = normaliseMobile(input.mobile) ?? input.mobile.trim();
+        const emailLower = input.email.trim().toLowerCase();
+        const dup = state.customerAccounts.some((c) => {
+          const sameMobile = (normaliseMobile(c.mobile) ?? c.mobile) === mob;
+          const sameEmail = emailLower.length > 0 && c.email.trim().toLowerCase() === emailLower;
+          return sameMobile || sameEmail;
+        });
+        if (dup) {
+          return { ok: false, error: "An account with this mobile number or email already exists." };
+        }
+        const account: CustomerAccount = {
+          ...input,
+          id: `c-${uid()}`,
+          mobile: mob,
+          email: input.email.trim(),
+          name: input.name.trim(),
+          createdAt: new Date().toISOString(),
+        };
+        setState((s) => ({
+          ...s,
+          customerAccounts: [account, ...s.customerAccounts],
+          customerSessionId: account.id,
+        }));
+        toast.success(`Account created! Welcome, ${account.name.split(/\s+/)[0]}`);
+        return { ok: true };
+      },
+      customerLogout: () => {
+        set("customerSessionId", () => null);
+        toast("Signed out");
+      },
+      updateCustomerProfile: (patch) => {
+        if (!state.customerSessionId) return;
+        const id = state.customerSessionId;
+        set("customerAccounts", (list) =>
+          list.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+        );
+        toast.success("Profile updated");
+      },
       enquiryTarget,
       enquiryOpen,
       openEnquiry: (target) => {

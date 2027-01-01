@@ -15,6 +15,8 @@ const REQUIRED_PATHS = [
   "/cart",
   "/wishlist",
   "/checkout",
+  "/login",
+  "/account",
   "/admin/login",
   "/admin/dashboard",
 ];

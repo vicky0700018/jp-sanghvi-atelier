@@ -34,10 +34,12 @@ const iconCircle =
   "relative grid size-9 sm:size-10 place-items-center rounded-full border border-border/80 bg-background/80 text-primary transition-all hover:border-gold hover:bg-muted";
 
 export function Header() {
-  const { settings, cartCount, wishlist, products, categoryName, adminAuth } = useStore();
+  const { settings, cartCount, wishlist, products, categoryName, currentCustomer } = useStore();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const accountTo = currentCustomer ? "/account" : "/login";
+  const firstName = currentCustomer?.name.split(/\s+/)[0] ?? "";
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -104,11 +106,11 @@ export function Header() {
               </nav>
               <div className="space-y-2 border-t p-5">
                 <Link
-                  to={adminAuth ? "/admin/dashboard" : "/admin/login"}
+                  to={accountTo}
                   onClick={() => setOpen(false)}
                   className="flex h-11 items-center justify-center gap-2 rounded-full border text-sm font-medium text-primary hover:bg-muted"
                 >
-                  <User className="size-4" /> {adminAuth ? "Admin Dashboard" : "Admin Login"}
+                  <User className="size-4" /> {currentCustomer ? `My Account (${firstName})` : "Customer Sign In"}
                 </Link>
                 <a
                   href={telHref(settings.phone)}
@@ -158,11 +160,15 @@ export function Header() {
             <CountBadge n={wishlist.length} />
           </Link>
           <Link
-            to={adminAuth ? "/admin/dashboard" : "/admin/login"}
-            aria-label={adminAuth ? "Admin dashboard" : "Admin login"}
+            to={accountTo}
+            aria-label={currentCustomer ? `My account (${firstName})` : "Customer sign in"}
             className={`hidden sm:grid ${iconCircle}`}
+            activeProps={{ className: "border-gold! text-gold-deep!" }}
           >
             <User className="size-[18px]" />
+            {currentCustomer ? (
+              <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-gold ring-2 ring-card" />
+            ) : null}
           </Link>
           <Link to="/cart" aria-label="Shopping cart" className={iconCircle} activeProps={{ className: "border-gold! text-gold-deep!" }}>
             <ShoppingBag className="size-4 sm:size-[18px]" />

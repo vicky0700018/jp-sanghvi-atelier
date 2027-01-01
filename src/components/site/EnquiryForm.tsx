@@ -10,7 +10,14 @@ import { useStore, type EnquiryTarget } from "@/lib/store";
 import { Field } from "./Field";
 
 type Form = { name: string; mobile: string; email: string; productName: string; quantity: string; message: string };
-const empty = (productName: string): Form => ({ name: "", mobile: "", email: "", productName, quantity: "", message: "" });
+const empty = (productName: string, cust?: { name: string; mobile: string; email: string } | null): Form => ({
+  name: cust?.name ?? "",
+  mobile: cust?.mobile ?? "",
+  email: cust?.email ?? "",
+  productName,
+  quantity: "",
+  message: "",
+});
 
 export function EnquiryForm({
   target,
@@ -23,17 +30,17 @@ export function EnquiryForm({
   onDone?: () => void;
   idPrefix?: string;
 }) {
-  const { addEnquiry } = useStore();
+  const { addEnquiry, currentCustomer } = useStore();
   const subject = target?.productName ?? defaultSubject;
-  const [form, setForm] = useState<Form>(() => empty(subject));
+  const [form, setForm] = useState<Form>(() => empty(subject, currentCustomer));
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
-    setForm(empty(subject));
+    setForm(empty(subject, currentCustomer));
     setErrors({});
     setSent(false);
-  }, [subject]);
+  }, [subject, currentCustomer]);
 
   const update = (key: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -70,7 +77,7 @@ export function EnquiryForm({
           recorded. This is a demo submission — our team would normally contact you shortly.
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <Button variant="outline" onClick={() => { setForm(empty(subject)); setSent(false); }}>
+          <Button variant="outline" onClick={() => { setForm(empty(subject, currentCustomer)); setSent(false); }}>
             Send Another
           </Button>
           {onDone ? <Button onClick={onDone}>Close</Button> : null}

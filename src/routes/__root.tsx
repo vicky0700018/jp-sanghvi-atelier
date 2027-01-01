@@ -141,6 +141,8 @@ const PRELOAD_PATHS = [
   "/cart",
   "/wishlist",
   "/checkout",
+  "/login",
+  "/account",
 ] as const;
 
 function RootComponent() {

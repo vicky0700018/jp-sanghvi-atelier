@@ -22,7 +22,7 @@ const QUICK = [
 const link = "text-sm text-ivory/75 transition-colors hover:text-gold";
 
 export function Footer() {
-  const { settings, home, openEnquiry } = useStore();
+  const { settings, home, openEnquiry, currentCustomer } = useStore();
   const cats = home.featuredCategories.filter((c) => c.visible);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`;
 
@@ -64,6 +64,11 @@ export function Footer() {
               <button type="button" onClick={() => openEnquiry()} className={link}>
                 Wholesale Enquiry
               </button>
+            </li>
+            <li>
+              <Link to={currentCustomer ? "/account" : "/login"} className={link}>
+                {currentCustomer ? "My Account" : "Customer Login"}
+              </Link>
             </li>
             <li>
               <Link to="/admin/login" className={`${link} inline-flex items-center gap-1.5`}>

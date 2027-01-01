@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Info } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { CheckCircle2, Info, UserCheck } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Field } from "@/components/site/Field";
 import { Button } from "@/components/ui/button";
@@ -27,10 +27,25 @@ export const Route = createFileRoute("/checkout")({
 const blank: Customer = { name: "", mobile: "", email: "", address: "", city: "", state: "Maharashtra", pincode: "" };
 
 function Page() {
-  const { cart, getProduct, placeOrder } = useStore();
+  const { cart, getProduct, placeOrder, currentCustomer } = useStore();
   const [form, setForm] = useState<Customer>(blank);
+  const [prefilled, setPrefilled] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof Customer, string>>>({});
   const [order, setOrder] = useState<Order | null>(null);
+
+  useEffect(() => {
+    if (!currentCustomer || prefilled) return;
+    setForm((prev) => ({
+      name: prev.name || currentCustomer.name,
+      mobile: prev.mobile || currentCustomer.mobile,
+      email: prev.email || currentCustomer.email,
+      address: prev.address || currentCustomer.address,
+      city: prev.city || currentCustomer.city,
+      state: currentCustomer.state || prev.state,
+      pincode: prev.pincode || currentCustomer.pincode,
+    }));
+    setPrefilled(true);
+  }, [currentCustomer, prefilled]);
   const lines = cart.flatMap((c) => {
     const p = getProduct(c.productId);
     return p ? [{ p, qty: c.qty }] : [];
@@ -83,6 +98,19 @@ function Page() {
       <p className="mt-4 flex items-start gap-2 rounded-md border border-gold/50 bg-card p-3 text-sm">
         <Info className="mt-0.5 size-4 shrink-0 text-gold-deep" /> This is a demo checkout. No actual payment is processed and no goods are dispatched.
       </p>
+      {currentCustomer ? (
+        <p className="mt-3 flex items-center justify-between gap-3 rounded-md border bg-card px-4 py-2.5 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-2 text-foreground">
+            <UserCheck className="size-4 text-success" /> Signed in as <strong>{currentCustomer.name}</strong> — address details pre-filled.
+          </span>
+          <Link to="/account" className="shrink-0 font-medium text-secondary hover:underline">My Account</Link>
+        </p>
+      ) : (
+        <p className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border bg-card px-4 py-2.5 text-xs text-muted-foreground">
+          <span>Have a demo customer account? Sign in to auto-fill your address &amp; track this order.</span>
+          <Link to="/login" search={{ redirect: "/checkout" }} className="font-medium text-secondary hover:underline">Sign In →</Link>
+        </p>
+      )}
       <form onSubmit={submit} noValidate className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="grid min-w-0 grid-cols-1 gap-4 rounded-lg border bg-card p-5 sm:grid-cols-2 sm:p-8">
           <h2 className="text-2xl text-primary sm:col-span-2">Customer Details</h2>
