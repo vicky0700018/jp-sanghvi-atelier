@@ -24,14 +24,14 @@ export const NAV = [
 function CountBadge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[10px] font-semibold text-primary-deep shadow-xs">
+    <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[9px] font-semibold text-primary-deep shadow-xs sm:-right-1 sm:-top-1 sm:h-[18px] sm:min-w-[18px] sm:text-[10px]">
       {n}
     </span>
   );
 }
 
 const iconCircle =
-  "relative grid size-9 sm:size-10 place-items-center rounded-full border border-border/80 bg-background/80 text-primary transition-all hover:border-gold hover:bg-muted";
+  "relative grid size-8 sm:size-10 place-items-center rounded-full border border-border/80 bg-background/80 text-primary transition-all hover:border-gold hover:bg-muted";
 
 export function Header() {
   const { settings, cartCount, wishlist, products, categoryName, currentCustomer } = useStore();
@@ -77,11 +77,11 @@ export function Header() {
       </div>
 
       {/* Single-Row Main Header */}
-      <div className="container-x flex h-16 items-center justify-between gap-3 lg:h-[72px]">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <div className="mx-auto flex h-16 w-full max-w-[82rem] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 md:px-8 lg:h-[72px]">
+        <div className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <button type="button" aria-label="Open menu" className={`${iconCircle} lg:hidden`}>
+              <button type="button" aria-label="Open menu" className={`${iconCircle} shrink-0 lg:hidden`}>
                 <Menu className="size-4 sm:size-5" />
               </button>
             </SheetTrigger>
@@ -122,7 +122,11 @@ export function Header() {
             </SheetContent>
           </Sheet>
 
-          <Link to="/" aria-label={`${settings.siteName} home`} className="min-w-0">
+          <Link
+            to="/"
+            aria-label={`${settings.siteName} home`}
+            className="flex min-w-0 flex-1 items-center justify-center sm:flex-none sm:justify-start"
+          >
             <Logo compact />
           </Link>
         </div>
@@ -153,25 +157,25 @@ export function Header() {
             onClick={() => setSearchOpen(true)}
             className={iconCircle}
           >
-            <Search className="size-4 sm:size-[18px]" />
+            <Search className="size-[15px] sm:size-[18px]" />
           </button>
           <Link to="/wishlist" aria-label="Wishlist" className={iconCircle} activeProps={{ className: "border-gold! text-gold-deep!" }}>
-            <Heart className="size-4 sm:size-[18px]" />
+            <Heart className="size-[15px] sm:size-[18px]" />
             <CountBadge n={wishlist.length} />
           </Link>
           <Link
             to={accountTo}
             aria-label={currentCustomer ? `My account (${firstName})` : "Customer sign in"}
-            className={`hidden sm:grid ${iconCircle}`}
+            className={iconCircle}
             activeProps={{ className: "border-gold! text-gold-deep!" }}
           >
-            <User className="size-[18px]" />
+            <User className="size-[15px] sm:size-[18px]" />
             {currentCustomer ? (
-              <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-gold ring-2 ring-card" />
+              <span className="absolute right-0 top-0 size-2 rounded-full bg-gold ring-2 ring-card sm:-right-0.5 sm:-top-0.5 sm:size-2.5" />
             ) : null}
           </Link>
           <Link to="/cart" aria-label="Shopping cart" className={iconCircle} activeProps={{ className: "border-gold! text-gold-deep!" }}>
-            <ShoppingBag className="size-4 sm:size-[18px]" />
+            <ShoppingBag className="size-[15px] sm:size-[18px]" />
             <CountBadge n={cartCount} />
           </Link>
         </div>
