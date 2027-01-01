@@ -131,10 +131,43 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+const PRELOAD_PATHS = [
+  "/",
+  "/fabrics",
+  "/mens-collection",
+  "/womens-collection",
+  "/home-accessories",
+  "/contact",
+  "/about",
+  "/cart",
+  "/wishlist",
+  "/checkout",
+] as const;
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
   const pathname = useLocation({ select: (l) => l.pathname });
   const isAdmin = pathname.startsWith("/admin");
+
+  useEffect(() => {
+    const warm = () => {
+      for (const to of PRELOAD_PATHS) {
+        void router.preloadRoute({ to }).catch(() => {});
+      }
+      void router.preloadRoute({ to: "/product/$id", params: { id: "p1" } }).catch(() => {});
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(warm, { timeout: 1000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warm, 150);
+    return () => window.clearTimeout(timer);
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -145,7 +178,7 @@ function RootComponent() {
         ) : (
           <div className="flex min-h-dvh flex-col">
             <Header />
-            <main key={pathname} className="flex-1 animate-fade-in">
+            <main className="flex-1">
               <Outlet />
             </main>
             <Footer />

@@ -62,7 +62,13 @@ function Index() {
             <p className="mt-6 max-w-xl animate-fade-up text-base leading-relaxed text-ivory/80 [animation-delay:240ms] md:text-lg">{home.heroSub}</p>
             <div className="mt-9 flex animate-fade-up flex-col gap-3 [animation-delay:360ms] sm:flex-row">
               <Button asChild variant="gold" size="xl">
-                <a href="#collections">
+                <a
+                  href="#collections"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById("collections")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                >
                   Explore Collection <ArrowRight />
                 </a>
               </Button>

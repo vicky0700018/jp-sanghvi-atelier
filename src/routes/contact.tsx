@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { InstagramIcon, WhatsAppIcon } from "@/components/site/icons";
@@ -24,6 +25,13 @@ export const Route = createFileRoute("/contact")({
 
 function Page() {
   const { settings } = useStore();
+  const [showMap, setShowMap] = useState(false);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setShowMap(true), 80);
+    return () => window.clearTimeout(id);
+  }, []);
+
   return (
     <>
       <PageHero eyebrow="Get in Touch" title="Contact Us" intro="Retail or wholesale, we would be glad to help you find the right fabric." image="/images/hero-showroom.jpg" crumb="Contact Us" />
@@ -39,7 +47,11 @@ function Page() {
             <Button asChild size="xl"><a href={whatsappHref(settings.phone)} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="size-4" /> WhatsApp</a></Button>
             <Button asChild size="xl" variant="outline"><a href={settings.instagram} target="_blank" rel="noopener noreferrer"><InstagramIcon className="size-4" /> Instagram</a></Button>
           </div>
-          <iframe title="Map to JP Sanghvi" loading="lazy" className="mt-8 h-64 w-full rounded-lg border" src={`https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`} />
+          {showMap ? (
+            <iframe title="Map to JP Sanghvi" loading="lazy" className="mt-8 h-64 w-full rounded-lg border" src={`https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`} />
+          ) : (
+            <div className="mt-8 grid h-64 w-full place-items-center rounded-lg border bg-muted/40 text-xs text-muted-foreground">Loading showroom map…</div>
+          )}
         </div>
         <div className="min-w-0 rounded-lg border bg-card p-5 sm:p-8">
           <p className="eyebrow">Send an Enquiry</p>
